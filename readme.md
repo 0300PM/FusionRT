@@ -142,6 +142,4 @@ cmake --build .
 
 This project is part of my embedded software engineering portfolio and serves as a playground for experimenting with firmware architecture, embedded design patterns, and modern C++ development practices.
 
-## License
 
-MIT License
