@@ -1,145 +1,94 @@
-# FusionRT
+# Modern STM32 C++ Framework
 
-Modern C++ Embedded Framework for STM32 Microcontrollers
+Lightweight modern C++17 framework for STM32 Cortex-M microcontrollers.
 
-## Overview
+## Cel projektu
 
-EmbeddedCore is a lightweight embedded framework written in modern C++20 designed for STM32 microcontrollers. The project focuses on clean architecture, hardware abstraction, event-driven communication, and testability.
+Framework upraszcza tworzenie firmware'u na STM32, zapewnia spójne API dla
+podstawowych peryferiów i zachowuje pełną kontrolę nad zasobami sprzętowymi.
+Priorytety: przewidywalne zużycie pamięci i czasu wykonania, brak ukrytej
+alokacji dynamicznej, czytelne API bez wyjątków i RTTI oraz możliwość
+testowania logiki aplikacji na komputerze.
 
-The goal of the project is to provide reusable building blocks for embedded applications while demonstrating modern C++ techniques commonly used in professional firmware development.
-
-## Features
-
-### Core Components
-
-* Event Queue
-* Logger
-* Scheduler
-* Hardware Abstraction Layer (HAL Wrappers)
-
-### Drivers
-
-* GPIO Driver
-* LED Driver
-* UART Driver
-
-### Development Features
-
-* Modern C++20
-* Unit Testing Support
-* CMake Build System
-* Modular Architecture
-* Platform Independent Core Logic
-
-## Architecture
+## Struktura
 
 ```text
-Application
-    │
-    ▼
- Event Queue
-    │
-    ▼
- Drivers Layer
-    │
-    ▼
- STM32 HAL
-    │
-    ▼
- Hardware
+include/modern_stm32/
+    core/       result.hpp, error.hpp, types.hpp, time.hpp,
+                event_queue.hpp, scheduler.hpp, platform.hpp, span.hpp
+    gpio/       gpio.hpp, gpio_stm32_hal.hpp, gpio_host.hpp
+    uart/       uart.hpp, uart_stm32_hal.hpp, uart_async.hpp
+    spi/        spi.hpp, spi_stm32_hal.hpp
+    i2c/        i2c.hpp, i2c_stm32_hal.hpp
+    debug/      log.hpp
+src/            time.cpp, log.cpp
+examples/       blinky, uart_echo, spi_sensor, i2c_sensor
+tests/host/     testy hostowe (GoogleTest)
+cmake/          toolchain arm-none-eabi-gcc.cmake
+docs/           integration.md
 ```
 
-The application communicates through events rather than direct dependencies between modules.
+## Architektura
 
-## Example
+* Publiczne API w nagłówkach niezależnych od HAL.
+* Adaptery STM32 HAL oddzielone od interfejsów użytkownika
+  (`*_stm32_hal.hpp`).
+* Brak wirtualnych wywołań w podstawowych sterownikach.
+* Możliwość bezpośredniego dostępu do uchwytów HAL (`handle()`).
+* Model błędów: `Result<T>` z `ErrorInfo` zachowującym kod natywny HAL.
+
+## Przykład
 
 ```cpp
-Led statusLed(GPIOA, GPIO_PIN_5);
+using namespace modern_stm32;
 
-statusLed.on();
+GpioOutput led{GPIOA, GPIO_PIN_5};
+Uart console = makeUart(&huart2);
 
-Logger::info("System started");
+const char message[] = "Hello STM32\r\n";
+console.write(Span<const Uart::Byte>{
+    reinterpret_cast<const Uart::Byte*>(message), sizeof(message) - 1}, 100U);
 
-eventQueue.push(ButtonPressed{});
+while (true)
+{
+    led.toggle();
+    systemTime().delay(500U);
+}
 ```
 
-## Project Structure
-
-```text
-EmbeddedCore/
-│
-├── app/
-│   └── main.cpp
-│
-├── core/
-│   ├── EventQueue.hpp
-│   ├── Logger.hpp
-│   └── Scheduler.hpp
-│
-├── drivers/
-│   ├── Gpio.hpp
-│   ├── Led.hpp
-│   └── Uart.hpp
-│
-├── tests/
-│
-├── docs/
-│
-└── CMakeLists.txt
-```
-
-## Current MVP Scope
-
-* [x] GPIO abstraction
-* [x] LED driver
-* [x] UART wrapper
-* [x] Event Queue
-* [x] Logger
-* [ ] Scheduler
-* [ ] Unit Tests
-* [ ] FreeRTOS Integration
-* [ ] SPI Driver
-* [ ] I2C Driver
-
-## Build
+## Budowa
 
 ```bash
-mkdir build
-cd build
-
-cmake ..
-cmake --build .
+cmake -S . -B build -DMODERN_STM32_BUILD_TESTS=ON
+cmake --build build -j
+ctest --test-dir build --output-on-failure
 ```
 
-## Future Roadmap
+Dla firmware:
 
-### Version 0.2
+```bash
+cmake -S . -B build-arm \
+    -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi-gcc.cmake \
+    -DMODERN_STM32_BUILD_TESTS=OFF \
+    -DMODERN_STM32_BUILD_EXAMPLES=ON
+cmake --build build-arm -j
+```
 
-* Scheduler
-* State Machine Module
-* Dependency Injection
+## Zakres MVP 0.1.0
 
-### Version 0.3
+* [x] Core: typy, Result/Error, Time, Span
+* [x] GPIO (wejście, wyjście, funkcja alternatywna)
+* [x] UART blokujący i nieblokujący (IT/DMA)
+* [x] SPI i I2C blokujące
+* [x] Logger z poziomami i wyłączeniem w kompilacji
+* [x] Adaptery HAL z mapowaniem błędów
+* [x] Testy hostowe, przykłady, CI, clang-format/clang-tidy
 
-* FreeRTOS Integration
-* Message Bus
-* Software Timers
+## Ograniczenia
 
-### Version 0.4
-
-* SPI Driver
-* I2C Driver
-* DMA Support
-
-### Version 1.0
-
-* Complete Embedded Framework
-* Documentation
-* Unit Test Coverage > 80%
-* CI/CD Pipeline
-
-## Motivation
-
-This project is part of my embedded software engineering portfolio and serves as a playground for experimenting with firmware architecture, embedded design patterns, and modern C++ development practices.
-
-
+* Brak RTOS, heap'a i wyjątków w ścieżkach czasu rzeczywistego.
+* Brak automatycznego skanowania magistrali i zarządzania urządzeniami.
+* Współbieżność: instancje peryferiów nie są zabezpieczone przed
+  równoległym użyciem z kodu głównego i ISR – synchronizacja należy do
+  aplikacji.
+* DMA dla SPI/I2C poza zakresem 0.1.0.
