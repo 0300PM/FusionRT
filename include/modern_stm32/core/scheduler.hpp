@@ -16,26 +16,36 @@ public:
     struct TaskHandle
     {
         std::uint8_t index;
+        std::uint16_t generation;
         bool valid;
     };
 
     explicit Scheduler(Tick (*clock)() noexcept) noexcept
         : m_clock(clock)
     {
+        for (Task& task : m_tasks)
+        {
+            task.generation = 0U;
+        }
     }
 
     Result<TaskHandle> addTask(Callback callback, void* context, Duration intervalMs) noexcept
     {
-        if (callback == nullptr || intervalMs == 0U)
+        if (callback == nullptr || intervalMs == 0U || m_clock == nullptr)
         {
             return err<TaskHandle>(Error::InvalidArgument);
         }
         for (std::uint8_t i = 0U; i < kMaxTasks; ++i)
         {
-            if (!m_tasks[i].active)
+            Task& task = m_tasks[i];
+            if (!task.active)
             {
-                m_tasks[i] = Task{callback, context, intervalMs, m_clock(), true};
-                return ok(TaskHandle{i, true});
+                task.callback = callback;
+                task.context = context;
+                task.intervalMs = intervalMs;
+                task.lastRun = m_clock();
+                task.active = true;
+                return ok(TaskHandle{i, task.generation, true});
             }
         }
         return err<TaskHandle>(Error::Full);
@@ -43,11 +53,17 @@ public:
 
     Result<void> removeTask(TaskHandle handle) noexcept
     {
-        if (!handle.valid || handle.index >= kMaxTasks || !m_tasks[handle.index].active)
+        if (!handle.valid || handle.index >= kMaxTasks)
         {
             return err<void>(Error::InvalidArgument);
         }
-        m_tasks[handle.index].active = false;
+        Task& task = m_tasks[handle.index];
+        if (!task.active || task.generation != handle.generation)
+        {
+            return err<void>(Error::InvalidArgument);
+        }
+        task.active = false;
+        ++task.generation;
         return ok();
     }
 
@@ -89,6 +105,8 @@ public:
         return count;
     }
 
+    static constexpr std::uint8_t maxTasks() noexcept { return kMaxTasks; }
+
 private:
     struct Task
     {
@@ -96,6 +114,7 @@ private:
         void* context;
         Duration intervalMs;
         Tick lastRun;
+        std::uint16_t generation;
         bool active;
     };
 
