@@ -1,6 +1,8 @@
 #include "modern_stm32/core/time.hpp"
 
-#if !defined(MODERN_STM32_HOST)
+#if defined(MODERN_STM32_HOST)
+#include "modern_stm32/gpio/gpio_host.hpp"
+#else
 #include "stm32f4xx_hal.h"
 #endif
 
@@ -11,11 +13,17 @@ namespace {
 #if defined(MODERN_STM32_HOST)
 std::uint32_t hostMillis() noexcept
 {
-    return 0U;
+    return GpioHostBackend::tick();
 }
 
-void hostDelay(std::uint32_t) noexcept
+std::uint32_t hostMicros() noexcept
 {
+    return GpioHostBackend::micros();
+}
+
+void hostDelay(std::uint32_t ms) noexcept
+{
+    GpioHostBackend::delay(ms);
 }
 #endif
 
@@ -24,7 +32,7 @@ void hostDelay(std::uint32_t) noexcept
 Time systemTime() noexcept
 {
 #if defined(MODERN_STM32_HOST)
-    return Time(&hostMillis, nullptr, &hostDelay);
+    return Time(&hostMillis, &hostMicros, &hostDelay);
 #else
     return Time(&HAL_GetTick, nullptr, &HAL_Delay);
 #endif
