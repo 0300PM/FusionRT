@@ -1,0 +1,5 @@
+if(EXISTS "C:/Users/anysz/Documents/GitHub/FusionRT/build-host/modern_stm32_tests_e3b0c442_tests.cmake")
+  include("C:/Users/anysz/Documents/GitHub/FusionRT/build-host/modern_stm32_tests_e3b0c442_tests.cmake")
+else()
+  add_test(modern_stm32_tests_NOT_BUILT modern_stm32_tests_NOT_BUILT)
+endif()

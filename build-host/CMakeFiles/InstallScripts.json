@@ -1,0 +1,10 @@
+{
+	"InstallScripts" : 
+	[
+		"C:/Users/anysz/Documents/GitHub/FusionRT/build-host/cmake_install.cmake",
+		"C:/Users/anysz/Documents/GitHub/FusionRT/build-host/_deps/googletest-build/cmake_install.cmake",
+		"C:/Users/anysz/Documents/GitHub/FusionRT/build-host/_deps/googletest-build/googlemock/cmake_install.cmake",
+		"C:/Users/anysz/Documents/GitHub/FusionRT/build-host/_deps/googletest-build/googletest/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

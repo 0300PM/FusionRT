@@ -1,0 +1,218 @@
+{
+  "tests": 28,
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "EventQueue",
+      "tests": 5,
+      "testsuite": [
+        {
+          "name": "InitiallyEmpty",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 27
+        },
+        {
+          "name": "PushIncreasesSize",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 34
+        },
+        {
+          "name": "ReportsFull",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 41
+        },
+        {
+          "name": "PopReturnsFifoOrder",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 54
+        },
+        {
+          "name": "ProcessDrainsQueue",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 69
+        }
+      ]
+    },
+    {
+      "name": "Result",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "OkAndError",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 88
+        }
+      ]
+    },
+    {
+      "name": "Types",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "TickWrapAround",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 101
+        }
+      ]
+    },
+    {
+      "name": "Scheduler",
+      "tests": 2,
+      "testsuite": [
+        {
+          "name": "RunsTaskWhenDue",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 116
+        },
+        {
+          "name": "RejectsInvalidAndRemovesTask",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 136
+        }
+      ]
+    },
+    {
+      "name": "Time",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "MillisDelayAndElapsed",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 150
+        }
+      ]
+    },
+    {
+      "name": "Gpio",
+      "tests": 3,
+      "testsuite": [
+        {
+          "name": "ConfigureWriteToggleRead",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 167
+        },
+        {
+          "name": "RejectsInvalidPort",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 181
+        },
+        {
+          "name": "FromConfiguredKeepsPin",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 188
+        }
+      ]
+    },
+    {
+      "name": "GpioOutput",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "SetClearToggle",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 198
+        }
+      ]
+    },
+    {
+      "name": "Uart",
+      "tests": 5,
+      "testsuite": [
+        {
+          "name": "SendsTextWithTimeout",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 254
+        },
+        {
+          "name": "PreservesNativeHalError",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 265
+        },
+        {
+          "name": "RejectsNullTransmitter",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 277
+        },
+        {
+          "name": "ReceivesBlockingBuffer",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 285
+        },
+        {
+          "name": "ReadsLineWithStaticBuffer",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 297
+        }
+      ]
+    },
+    {
+      "name": "Spi",
+      "tests": 2,
+      "testsuite": [
+        {
+          "name": "TransfersWithChipSelect",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 310
+        },
+        {
+          "name": "RejectsMissingTransfer",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 349
+        }
+      ]
+    },
+    {
+      "name": "I2c",
+      "tests": 1,
+      "testsuite": [
+        {
+          "name": "WriteReadAndErrors",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 356
+        }
+      ]
+    },
+    {
+      "name": "Logger",
+      "tests": 3,
+      "testsuite": [
+        {
+          "name": "WritesPrefixedLine",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 397
+        },
+        {
+          "name": "FiltersBelowMinimumLevel",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 407
+        },
+        {
+          "name": "CompileTimeLevelSwitch",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 421
+        }
+      ]
+    },
+    {
+      "name": "UartAsync",
+      "tests": 3,
+      "testsuite": [
+        {
+          "name": "TransmitIsNonBlockingAndCompletes",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 469
+        },
+        {
+          "name": "ReceiveCompletesAndAbortResetsState",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 488
+        },
+        {
+          "name": "RejectsInvalidArguments",
+          "file": "C:\/Users\/anysz\/Documents\/GitHub\/FusionRT\/tests\/host\/test_core.cpp",
+          "line": 508
+        }
+      ]
+    }
+  ]
+}
