@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 
 #include "modern_stm32/core/hal_status.hpp"
 #include "modern_stm32/core/result.hpp"
@@ -16,9 +17,30 @@ namespace modern_stm32 {
 inline ErrorInfo spiTransfer(void* handle, const Spi::Byte* tx, Spi::Byte* rx,
                              std::size_t length, Duration timeoutMs) noexcept
 {
+    if (handle == nullptr)
+    {
+        return ErrorInfo{Error::NotInitialized};
+    }
+    if (length > std::numeric_limits<std::uint16_t>::max())
+    {
+        return ErrorInfo{Error::InvalidArgument};
+    }
     auto* spi = static_cast<SPI_HandleTypeDef*>(handle);
-    const HAL_StatusTypeDef status = HAL_SPI_TransmitReceive(
-        spi, const_cast<std::uint8_t*>(tx), rx, static_cast<std::uint16_t>(length), timeoutMs);
+    HAL_StatusTypeDef status = HAL_OK;
+    if (tx != nullptr && rx != nullptr)
+    {
+        status = HAL_SPI_TransmitReceive(
+            spi, const_cast<std::uint8_t*>(tx), rx, static_cast<std::uint16_t>(length), timeoutMs);
+    }
+    else if (tx != nullptr)
+    {
+        status = HAL_SPI_Transmit(
+            spi, const_cast<std::uint8_t*>(tx), static_cast<std::uint16_t>(length), timeoutMs);
+    }
+    else if (rx != nullptr)
+    {
+        status = HAL_SPI_Receive(spi, rx, static_cast<std::uint16_t>(length), timeoutMs);
+    }
     return mapHalStatus(status);
 }
 
