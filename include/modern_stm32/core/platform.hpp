@@ -44,6 +44,12 @@ class Pin
 public:
     using PortType = typename Backend::PortType;
 
+    constexpr Pin() noexcept
+        : m_port()
+        , m_mask(0U)
+    {
+    }
+
     constexpr Pin(PortType port, std::uint16_t mask) noexcept
         : m_port(port)
         , m_mask(mask)
@@ -55,12 +61,12 @@ public:
         return Backend::configurePin(port, mask, config);
     }
 
-    static Pin fromConfigured(PortType port, std::uint16_t mask) noexcept
+    static constexpr Pin fromConfigured(PortType port, std::uint16_t mask) noexcept
     {
         return Pin(port, mask);
     }
 
-    void write(PinState state) noexcept
+    void write(PinState state) const noexcept
     {
         Backend::writePin(m_port, m_mask, state);
     }
@@ -70,11 +76,12 @@ public:
         return Backend::readPin(m_port, m_mask);
     }
 
-    void toggle() noexcept
+    void toggle() const noexcept
     {
         Backend::togglePin(m_port, m_mask);
     }
 
+    constexpr bool valid() const noexcept { return m_mask != 0U; }
     constexpr PortType port() const noexcept { return m_port; }
     constexpr std::uint16_t mask() const noexcept { return m_mask; }
 
