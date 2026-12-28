@@ -17,8 +17,10 @@ public:
     using Buffer = Span<const Byte>;
     using MutableBuffer = Span<Byte>;
 
-    using TransmitFn = ErrorInfo (*)(Handle handle, const Byte* data, std::size_t length, Duration timeoutMs) noexcept;
-    using ReceiveFn = ErrorInfo (*)(Handle handle, Byte* data, std::size_t length, Duration timeoutMs) noexcept;
+    using TransmitFn = ErrorInfo (*)(Handle handle, const Byte* data, std::size_t length,
+                                     Duration timeoutMs) noexcept;
+    using ReceiveFn = ErrorInfo (*)(Handle handle, Byte* data, std::size_t length,
+                                    Duration timeoutMs) noexcept;
     using ClockFn = Tick (*)() noexcept;
 
     Uart(Handle handle, TransmitFn transmit, ReceiveFn receive, ClockFn clock = nullptr) noexcept
@@ -75,7 +77,8 @@ public:
         return status.isError() ? err<void>(status) : ok();
     }
 
-    Result<void> sendText(const char* text, std::size_t length, Duration timeoutMs = kDefaultTimeout) noexcept
+    Result<void> sendText(const char* text, std::size_t length,
+                          Duration timeoutMs = kDefaultTimeout) noexcept
     {
         if (text == nullptr && length > 0U)
         {
@@ -90,7 +93,8 @@ public:
         return sendText(text, N > 0U ? N - 1U : 0U, timeoutMs);
     }
 
-    Result<std::size_t> readLine(char* buffer, std::size_t capacity, Duration timeoutMs = kDefaultTimeout) noexcept
+    Result<std::size_t> readLine(char* buffer, std::size_t capacity,
+                                 Duration timeoutMs = kDefaultTimeout) noexcept
     {
         if (buffer == nullptr || capacity == 0U)
         {
@@ -104,10 +108,19 @@ public:
         std::size_t count = 0U;
         while (count + 1U < capacity)
         {
+            const Duration remainingTimeout = remaining(start, timeoutMs);
+            if (timeoutMs != kNoTimeout && remainingTimeout == 0U)
+            {
+                break;
+            }
             Byte byte = 0U;
-            const ErrorInfo status = m_receive(m_handle, &byte, 1U, remaining(start, timeoutMs));
+            const ErrorInfo status = m_receive(m_handle, &byte, 1U, remainingTimeout);
             if (status.isError())
             {
+                if (count > 0U)
+                {
+                    break;
+                }
                 return err<std::size_t>(status);
             }
             if (byte == '\n')
