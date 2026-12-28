@@ -11,18 +11,31 @@ class GpioHostBackend
 public:
     using PortType = std::uint8_t;
 
+    static constexpr std::uint8_t kPortCount = 8U;
+    static constexpr std::uint8_t kBitsPerPort = 16U;
+    static constexpr std::uint16_t kMaxMask = 0xFFFFU;
+
     static Result<Pin<GpioHostBackend>> configurePin(PortType port, std::uint16_t mask,
-                                                 const PinConfig& config) noexcept
+                                                     const PinConfig& config) noexcept
     {
-        if (port >= kPortCount || mask == 0U || mask > kMaxMask)
+        if (port >= kPortCount || mask == 0U)
         {
             return err<Pin<GpioHostBackend>>(Error::InvalidArgument);
         }
-        for (std::uint8_t bit = 0; bit < kBitsPerPort; ++bit)
+        if (config.mode == PinMode::AlternatePushPull || config.mode == PinMode::AlternateOpenDrain)
+        {
+            if (config.alternate > 15U)
+            {
+                return err<Pin<GpioHostBackend>>(Error::InvalidArgument);
+            }
+        }
+        for (std::uint8_t bit = 0U; bit < kBitsPerPort; ++bit)
         {
             if ((mask & (1U << bit)) != 0U)
             {
                 m_modes[port][bit] = config.mode;
+                m_speeds[port][bit] = config.speed;
+                m_alternate[port][bit] = config.alternate;
             }
         }
         return ok(Pin<GpioHostBackend>(port, mask));
@@ -72,27 +85,37 @@ public:
         return m_modes[port][bit];
     }
 
+    static PinSpeed configuredSpeed(PortType port, std::uint8_t bit) noexcept
+    {
+        return m_speeds[port][bit];
+    }
+
+    static std::uint8_t configuredAlternate(PortType port, std::uint8_t bit) noexcept
+    {
+        return m_alternate[port][bit];
+    }
+
     static void reset() noexcept
     {
-        for (std::uint8_t port = 0; port < kPortCount; ++port)
+        for (std::uint8_t port = 0U; port < kPortCount; ++port)
         {
             m_output[port] = 0U;
-            for (std::uint8_t bit = 0; bit < kBitsPerPort; ++bit)
+            for (std::uint8_t bit = 0U; bit < kBitsPerPort; ++bit)
             {
                 m_modes[port][bit] = PinMode::Input;
+                m_speeds[port][bit] = PinSpeed::Low;
+                m_alternate[port][bit] = 0U;
             }
         }
         m_tick = 0U;
     }
 
 private:
-    static constexpr std::uint8_t kPortCount = 8;
-    static constexpr std::uint8_t kBitsPerPort = 16;
-    static constexpr std::uint16_t kMaxMask = 0xFFFFU;
-
     inline static std::uint16_t m_output[kPortCount]{};
     inline static PinMode m_modes[kPortCount][kBitsPerPort]{};
-    inline static std::uint32_t m_tick{0};
+    inline static PinSpeed m_speeds[kPortCount][kBitsPerPort]{};
+    inline static std::uint8_t m_alternate[kPortCount][kBitsPerPort]{};
+    inline static std::uint32_t m_tick{0U};
 };
 
 }

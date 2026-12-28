@@ -34,17 +34,37 @@ public:
 
     static void writePin(PortType port, std::uint16_t mask, PinState state) noexcept
     {
-        HAL_GPIO_WritePin(port, mask, state == PinState::High ? GPIO_PIN_SET : GPIO_PIN_RESET);
+        if (port == nullptr)
+        {
+            return;
+        }
+        if (state == PinState::High)
+        {
+            port->BSRR = static_cast<std::uint32_t>(mask);
+        }
+        else
+        {
+            port->BSRR = static_cast<std::uint32_t>(mask) << 16U;
+        }
     }
 
     static PinState readPin(PortType port, std::uint16_t mask) noexcept
     {
-        return HAL_GPIO_ReadPin(port, mask) == GPIO_PIN_SET ? PinState::High : PinState::Low;
+        if (port == nullptr)
+        {
+            return PinState::Low;
+        }
+        return (port->IDR & mask) != 0U ? PinState::High : PinState::Low;
     }
 
     static void togglePin(PortType port, std::uint16_t mask) noexcept
     {
-        HAL_GPIO_TogglePin(port, mask);
+        if (port == nullptr)
+        {
+            return;
+        }
+        const std::uint32_t odr = port->ODR;
+        port->BSRR = ((odr & mask) << 16U) | (~odr & mask);
     }
 
     static std::uint32_t tick() noexcept
