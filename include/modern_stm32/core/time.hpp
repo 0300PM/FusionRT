@@ -25,7 +25,7 @@ public:
         return m_millis != nullptr ? m_millis() : 0U;
     }
 
-    Tick micros() const noexcept
+    std::uint32_t micros() const noexcept
     {
         return m_micros != nullptr ? m_micros() : 0U;
     }
@@ -36,6 +36,24 @@ public:
         {
             m_delay(ms);
         }
+    }
+
+    void delayMicros(std::uint32_t us) const noexcept
+    {
+        if (us == 0U)
+        {
+            return;
+        }
+        if (m_micros != nullptr && m_delay != nullptr)
+        {
+            const std::uint32_t start = m_micros();
+            const std::uint32_t deadline = start + us;
+            while (static_cast<std::int32_t>(m_micros() - deadline) < 0)
+            {
+            }
+            return;
+        }
+        delay(us / 1000U);
     }
 
     Tick elapsed(Tick start) const noexcept
