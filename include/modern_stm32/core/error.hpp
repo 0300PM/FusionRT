@@ -14,7 +14,8 @@ enum class Error : std::uint8_t
     Full,
     Empty,
     HardwareFault,
-    Unsupported
+    Unsupported,
+    Overflow
 };
 
 struct ErrorInfo
@@ -46,6 +47,16 @@ constexpr bool operator==(const ErrorInfo& lhs, Error rhs) noexcept
 constexpr bool operator!=(const ErrorInfo& lhs, Error rhs) noexcept
 {
     return lhs.code != rhs;
+}
+
+constexpr bool operator==(const ErrorInfo& lhs, const ErrorInfo& rhs) noexcept
+{
+    return lhs.code == rhs.code && lhs.native == rhs.native;
+}
+
+constexpr bool operator!=(const ErrorInfo& lhs, const ErrorInfo& rhs) noexcept
+{
+    return !(lhs == rhs);
 }
 
 }
