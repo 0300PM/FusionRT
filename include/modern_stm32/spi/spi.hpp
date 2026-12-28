@@ -27,7 +27,8 @@ public:
     {
     }
 
-    Result<void> transmit(const Byte* data, std::size_t length, Duration timeoutMs = kDefaultTimeout) noexcept
+    Result<void> transmit(const Byte* data, std::size_t length,
+                          Duration timeoutMs = kDefaultTimeout) noexcept
     {
         if (data == nullptr && length > 0U)
         {
@@ -36,7 +37,8 @@ public:
         return transfer(data, nullptr, length, timeoutMs);
     }
 
-    Result<void> receive(Byte* buffer, std::size_t length, Duration timeoutMs = kDefaultTimeout) noexcept
+    Result<void> receive(Byte* buffer, std::size_t length,
+                         Duration timeoutMs = kDefaultTimeout) noexcept
     {
         if (buffer == nullptr && length > 0U)
         {
@@ -56,6 +58,7 @@ public:
     }
 
     Handle handle() const noexcept { return m_handle; }
+    Gpio* chipSelect() const noexcept { return m_chipSelect; }
 
     static constexpr Duration kDefaultTimeout = 100U;
 
