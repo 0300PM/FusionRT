@@ -70,7 +70,8 @@ public:
     }
 
     Result<void> writeRead(Address address, const Byte* tx, std::size_t txLength,
-                           Byte* rx, std::size_t rxLength, Duration timeoutMs = kDefaultTimeout) noexcept
+                           Byte* rx, std::size_t rxLength,
+                           Duration timeoutMs = kDefaultTimeout) noexcept
     {
         if (m_writeRead == nullptr)
         {
