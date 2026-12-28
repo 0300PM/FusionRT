@@ -4,36 +4,49 @@ namespace modern_stm32 {
 
 namespace {
 
-const char* prefixFor(LogLevel level) noexcept
+struct Prefix
+{
+    const char* text;
+    std::size_t length;
+};
+
+constexpr Prefix prefixFor(LogLevel level) noexcept
 {
     switch (level)
     {
         case LogLevel::Error:
-            return "[ERROR] ";
+            return {"[ERROR] ", 8U};
         case LogLevel::Warn:
-            return "[WARN] ";
+            return {"[WARN] ", 7U};
         case LogLevel::Info:
-            return "[INFO] ";
+            return {"[INFO] ", 7U};
         case LogLevel::Debug:
-            return "[DEBUG] ";
+            return {"[DEBUG] ", 8U};
         case LogLevel::Off:
             break;
     }
-    return "";
+    return {"", 0U};
 }
 
 }
 
 Result<void> Logger::writeRaw(LogLevel level, const char* text, std::size_t length) noexcept
 {
-    if (static_cast<std::uint8_t>(level) > static_cast<std::uint8_t>(m_minimumLevel))
+    if (level == LogLevel::Off ||
+        static_cast<std::uint8_t>(level) > static_cast<std::uint8_t>(m_minimumLevel) ||
+        static_cast<std::uint8_t>(level) > MODERN_STM32_LOG_LEVEL)
     {
         return ok();
     }
-    const Result<void> prefix = m_uart.sendText(prefixFor(level));
-    if (prefix.isError())
+    if (text == nullptr && length > 0U)
     {
-        return prefix;
+        return err<void>(Error::InvalidArgument);
+    }
+    const Prefix prefix = prefixFor(level);
+    const Result<void> head = m_uart.sendText(prefix.text, prefix.length);
+    if (head.isError())
+    {
+        return head;
     }
     const Result<void> body = m_uart.sendText(text, length);
     if (body.isError())
