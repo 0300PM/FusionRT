@@ -64,6 +64,8 @@ public:
         return write<LogLevel::Debug>(text);
     }
 
+    Result<void> writeRaw(LogLevel level, const char* text, std::size_t length) noexcept;
+
     LogLevel minimumLevel() const noexcept { return m_minimumLevel; }
     void setMinimumLevel(LogLevel level) noexcept { m_minimumLevel = level; }
 
@@ -73,8 +75,6 @@ public:
     }
 
 private:
-    Result<void> writeRaw(LogLevel level, const char* text, std::size_t length) noexcept;
-
     Uart& m_uart;
     LogLevel m_minimumLevel;
 };
