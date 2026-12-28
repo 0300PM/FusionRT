@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <new>
 #include <type_traits>
 #include <utility>
 
@@ -14,19 +15,83 @@ struct ErrTag {};
 template<typename T>
 class Result
 {
+    static_assert(!std::is_reference<T>::value, "Result does not hold references");
+    static_assert(!std::is_void<T>::value, "use Result<void> for empty results");
+
 public:
-    constexpr Result(OkTag, T value) noexcept
-        : m_value(std::move(value))
+    using ValueType = T;
+
+    constexpr Result(OkTag, const T& value) noexcept(std::is_nothrow_copy_constructible<T>::value)
+        : m_storage()
         , m_error()
         , m_hasValue(true)
     {
+        new (&m_storage) T(value);
+    }
+
+    constexpr Result(OkTag, T&& value) noexcept(std::is_nothrow_move_constructible<T>::value)
+        : m_storage()
+        , m_error()
+        , m_hasValue(true)
+    {
+        new (&m_storage) T(std::move(value));
     }
 
     constexpr Result(ErrTag, ErrorInfo error) noexcept
-        : m_value{}
+        : m_storage()
         , m_error(error)
         , m_hasValue(false)
     {
+    }
+
+    constexpr Result(const Result& other) noexcept(std::is_nothrow_copy_constructible<T>::value)
+        : m_storage()
+        , m_error(other.m_error)
+        , m_hasValue(other.m_hasValue)
+    {
+        if (m_hasValue)
+        {
+            new (&m_storage) T(other.value());
+        }
+    }
+
+    constexpr Result(Result&& other) noexcept(std::is_nothrow_move_constructible<T>::value)
+        : m_storage()
+        , m_error(other.m_error)
+        , m_hasValue(other.m_hasValue)
+    {
+        if (m_hasValue)
+        {
+            new (&m_storage) T(std::move(other.value()));
+        }
+    }
+
+    constexpr Result& operator=(const Result& other) noexcept(
+        std::is_nothrow_copy_constructible<T>::value && std::is_nothrow_copy_assignable<T>::value)
+    {
+        if (this != &other)
+        {
+            assign(other);
+        }
+        return *this;
+    }
+
+    constexpr Result& operator=(Result&& other) noexcept(
+        std::is_nothrow_move_constructible<T>::value && std::is_nothrow_move_assignable<T>::value)
+    {
+        if (this != &other)
+        {
+            assign(std::move(other));
+        }
+        return *this;
+    }
+
+    ~Result()
+    {
+        if (m_hasValue)
+        {
+            std::launder(reinterpret_cast<T*>(&m_storage))->~T();
+        }
     }
 
     constexpr bool isOk() const noexcept { return m_hasValue; }
@@ -37,11 +102,51 @@ public:
     constexpr const ErrorInfo& errorInfo() const noexcept { return m_error; }
     constexpr std::int32_t nativeError() const noexcept { return m_error.native; }
 
-    constexpr const T& value() const noexcept { return m_value; }
-    constexpr T& value() noexcept { return m_value; }
+    constexpr const T& value() const noexcept
+    {
+        return *std::launder(reinterpret_cast<const T*>(&m_storage));
+    }
+
+    constexpr T& value() noexcept
+    {
+        return *std::launder(reinterpret_cast<T*>(&m_storage));
+    }
+
+    constexpr const T& operator*() const noexcept { return value(); }
+    constexpr T& operator*() noexcept { return value(); }
+    constexpr const T* operator->() const noexcept { return &value(); }
+    constexpr T* operator->() noexcept { return &value(); }
+
+    template<typename U>
+    constexpr T valueOr(U&& fallback) const noexcept(std::is_nothrow_copy_constructible<T>::value)
+    {
+        return m_hasValue ? value() : static_cast<T>(std::forward<U>(fallback));
+    }
 
 private:
-    T m_value;
+    template<typename Source>
+    void assign(Source&& source) noexcept(
+        std::is_nothrow_constructible<T, Source&&>::value &&
+        std::is_nothrow_move_assignable<T>::value)
+    {
+        if (m_hasValue && source.m_hasValue)
+        {
+            value() = static_cast<Source&&>(source).value();
+            return;
+        }
+        if (m_hasValue)
+        {
+            std::launder(reinterpret_cast<T*>(&m_storage))->~T();
+        }
+        m_error = source.m_error;
+        m_hasValue = source.m_hasValue;
+        if (m_hasValue)
+        {
+            new (&m_storage) T(static_cast<Source&&>(source).value());
+        }
+    }
+
+    alignas(T) std::uint8_t m_storage[sizeof(T)];
     ErrorInfo m_error;
     bool m_hasValue;
 };
@@ -50,8 +155,21 @@ template<>
 class Result<void>
 {
 public:
-    constexpr Result(OkTag) noexcept : m_error() {}
-    constexpr Result(ErrTag, ErrorInfo error) noexcept : m_error(error) {}
+    constexpr Result(OkTag) noexcept
+        : m_error()
+    {
+    }
+
+    constexpr Result(ErrTag, ErrorInfo error) noexcept
+        : m_error(error)
+    {
+    }
+
+    constexpr Result(const Result&) = default;
+    constexpr Result(Result&&) = default;
+    constexpr Result& operator=(const Result&) = default;
+    constexpr Result& operator=(Result&&) = default;
+    ~Result() = default;
 
     constexpr bool isOk() const noexcept { return m_error.isOk(); }
     constexpr bool isError() const noexcept { return !isOk(); }
@@ -66,7 +184,7 @@ private:
 };
 
 template<typename T>
-constexpr Result<std::decay_t<T>> ok(T&& value) noexcept
+constexpr Result<std::decay_t<T>> ok(T&& value) noexcept(std::is_nothrow_constructible<std::decay_t<T>, T&&>::value)
 {
     return Result<std::decay_t<T>>(OkTag{}, std::forward<T>(value));
 }
