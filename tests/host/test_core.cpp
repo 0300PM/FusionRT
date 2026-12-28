@@ -11,7 +11,6 @@
 #include "modern_stm32/core/types.hpp"
 #include "modern_stm32/gpio/gpio.hpp"
 #include "modern_stm32/i2c/i2c.hpp"
-#include "modern_stm32/gpio/gpio.hpp"
 #include "modern_stm32/spi/spi.hpp"
 #include "modern_stm32/uart/uart.hpp"
 #include "modern_stm32/uart/uart_async.hpp"
@@ -311,13 +310,13 @@ TEST(Uart, ReadsLineWithStaticBuffer)
 TEST(Spi, TransfersWithChipSelect)
 {
     modern_stm32::GpioHostBackend::reset();
-    const auto csPin = modern_stm32::gpio::output(0U, 0x0004U);
+    auto csPin = modern_stm32::gpio::output(0U, 0x0004U);
     ASSERT_TRUE(csPin.isOk());
 
     struct Context
     {
         modern_stm32::PinState csDuringTransfer;
-        const modern_stm32::Gpio* pin;
+        modern_stm32::Gpio* pin;
         std::size_t length;
     } context{modern_stm32::PinState::High, &csPin.value(), 0U};
 
@@ -455,12 +454,12 @@ modern_stm32::ErrorInfo asyncAbort(void* handle) noexcept
     return modern_stm32::ErrorInfo{};
 }
 
-void asyncTxDone(void* context)
+void asyncTxDone(void* context) noexcept
 {
     ++static_cast<AsyncContext*>(context)->txCompleted;
 }
 
-void asyncRxDone(void* context)
+void asyncRxDone(void* context) noexcept
 {
     ++static_cast<AsyncContext*>(context)->rxCompleted;
 }
